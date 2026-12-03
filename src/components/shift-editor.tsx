@@ -53,9 +53,10 @@ function otDraftFrom(ot: Overtime | undefined, ordinary: DayData, openMin: numbe
 }
 
 function leaveDraftFrom(leave: Leave | undefined): LeaveDraft {
-  if (!leave) return { all: false, start: "", end: "", kind: "rol", dur: "00:00" };
-  if ("min" in leave) return { all: false, start: "", end: "", kind: leave.kind, dur: minutesToTime(leave.min) };
-  if ("all" in leave) return { all: true, start: "", end: "", kind: leave.kind ?? "rol", dur: "00:00" };
+  // Inizio e fine partono da 00:00 (così il selettore non si apre sull'ora attuale); 00:00–00:00 vale "non ancora inserito".
+  if (!leave) return { all: false, start: "00:00", end: "00:00", kind: "rol", dur: "00:00" };
+  if ("min" in leave) return { all: false, start: "00:00", end: "00:00", kind: leave.kind, dur: minutesToTime(leave.min) };
+  if ("all" in leave) return { all: true, start: "00:00", end: "00:00", kind: leave.kind ?? "rol", dur: "00:00" };
   return { all: false, start: leave.start, end: leave.end, kind: "rol", dur: "00:00" };
 }
 
@@ -494,7 +495,7 @@ export function DayEditPanels({
     const ordHours = ordStartMin !== null && ordEndMin !== null ? formatHours(netMinutes(ordStartMin, ordEndMin, ordinary?.brk)) : "";
     const draftLeave: Leave | null = leaveDraft.all
       ? { all: true }
-      : leaveDraft.start && leaveDraft.end
+      : leaveDraft.start && leaveDraft.end && !(leaveDraft.start === "00:00" && leaveDraft.end === "00:00")
         ? { start: leaveDraft.start, end: leaveDraft.end }
         : null;
     // Il ROL vale solo se coincide con l'inizio o con la fine del turno: lo decide shiftWithLeave.
